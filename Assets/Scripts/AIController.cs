@@ -58,21 +58,20 @@ public class AIController : MonoBehaviour
 
     void Start()
     {
-        if (deckCards == null || deckCards.Length != 6)
+        string message;
+        List<CardData> cards = deckCards != null ? new List<CardData>(deckCards) : null;
+        if (!CardSystem.IsValidDeck(cards, out message))
         {
-            Debug.LogError("AIController: у колоді ШІ має бути рівно 6 карт.");
-            return;
-        }
-        foreach (var c in deckCards)
-        {
-            if (c == null)
+            Debug.LogWarning("AIController: " + message + " Збираю колоду ШІ автоматично.");
+            var pool = CardSystem.Instance != null ? CardSystem.Instance.Pool : null;
+            cards = CardSystem.BuildAutoDeck(pool);
+            if (cards == null)
             {
-                Debug.LogError("AIController: одна з карт колоди ШІ не призначена.");
+                Debug.LogError("AIController: не вдалося зібрати колоду ШІ.");
                 return;
             }
         }
-
-        deck = new Deck(deckCards);
+        deck = new Deck(cards);
     }
 
     void ApplyProfile()

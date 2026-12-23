@@ -13,38 +13,112 @@ public class CardSystem : MonoBehaviour
     static List<CardData> chosenDeck;
 
     [SerializeField] CardData[] deckCards = new CardData[6];   // колода за замовчуванням
-    [SerializeField] CardData[] cardPool = new CardData[0];    // усі карти, доступні для вибору в меню
+    [SerializeField] CardData[] cardPool = new CardData[0];    // необов'язково: додаткові карти для вибору в меню
+
+    readonly List<CardData> pool = new List<CardData>();
 
     public Deck PlayerDeck { get; private set; }
     public IReadOnlyList<CardData> CurrentCards { get; private set; }
 
-    /// <summary>Карти, з яких гравець збирає колоду. Якщо пул не заданий, використовується колода за замовчуванням.</summary>
-    public IReadOnlyList<CardData> Pool
-    {
-        get
-        {
-            if (cardPool != null && cardPool.Length > 0) return cardPool;
-            return deckCards;
-        }
-    }
+    /// <summary>
+    /// Усі карти, з яких гравець збирає колоду. Збирається автоматично: ассети з папки Resources/Cards,
+    /// карти зі списку cardPool і колода за замовчуванням (без дублікатів). Спершу війська, потім заклинання.
+    /// </summary>
+    public IReadOnlyList<CardData> Pool => pool;
 
     void Awake()
     {
         Instance = this;
+        BuildPool();
 
-        List<CardData> cards = chosenDeck != null ? chosenDeck : new List<CardData>(deckCards);
+        List<CardData> cards = chosenDeck != null
+            ? chosenDeck
+            : (deckCards != null ? new List<CardData>(deckCards) : new List<CardData>());
+
         string message;
         if (!IsValidDeck(cards, out message))
         {
-            Debug.LogError("CardSystem: " + message + " Використано колоду за замовчуванням.");
-            cards = new List<CardData>(deckCards);
-            if (!IsValidDeck(cards, out message))
+            Debug.LogWarning("CardSystem: " + message + " Збираю колоду автоматично з доступних карт.");
+            cards = BuildAutoDeck(pool);
+            if (cards == null || !IsValidDeck(cards, out message))
             {
-                Debug.LogError("CardSystem: колода за замовчуванням некоректна. " + message);
+                Debug.LogError("CardSystem: не вдалося зібрати колоду. Додай карти в Assets/Resources/Cards (мінімум 4 війська й 1 заклинання).");
                 return;
             }
         }
         Build(cards);
+    }
+
+    void BuildPool()
+    {
+        pool.Clear();
+        var seen = new HashSet<CardData>();
+
+        if (cardPool != null)
+            foreach (var c in cardPool)
+                if (c != null && seen.Add(c)) pool.Add(c);
+
+        foreach (var c in Resources.LoadAll<CardData>("Cards"))
+            if (c != null && seen.Add(c)) pool.Add(c);
+
+        if (deckCards != null)
+            foreach (var c in deckCards)
+                if (c != null && seen.Add(c)) pool.Add(c);
+
+        pool.Sort(CompareCards);
+    }
+
+    static int CompareCards(CardData a, CardData b)
+    {
+        int typeA = a is SpellData ? 1 : 0;
+        int typeB = b is SpellData ? 1 : 0;
+        if (typeA != typeB) return typeA.CompareTo(typeB);
+        int byCost = a.cost.CompareTo(b.cost);
+        return byCost != 0 ? byCost : string.CompareOrdinal(a.displayName, b.displayName);
+    }
+
+    /// <summary>
+    /// Збирає збалансовану колоду з доступних карт: до 2 заклинань і 4-5 військ різних ролей
+    /// (дальнобійне, літаюче, руйнівник споруд, решта за порядком). Повертає null, якщо карт не вистачає.
+    /// </summary>
+    public static List<CardData> BuildAutoDeck(IEnumerable<CardData> source)
+    {
+        if (source == null) return null;
+
+        var units = new List<UnitData>();
+        var spells = new List<SpellData>();
+        foreach (var c in source)
+        {
+            var u = c as UnitData;
+            if (u != null) { units.Add(u); continue; }
+            var sp = c as SpellData;
+            if (sp != null) spells.Add(sp);
+        }
+        if (spells.Count < 1 || units.Count < 4) return null;
+
+        int spellCount = Mathf.Min(2, spells.Count);
+        int unitCount = 6 - spellCount;
+        if (units.Count < unitCount)
+        {
+            unitCount = units.Count;
+            spellCount = 6 - unitCount;
+            if (spellCount > spells.Count) return null;
+        }
+
+        var chosenUnits = new List<UnitData>();
+        System.Action<UnitData> take = u =>
+        {
+            if (u != null && chosenUnits.Count < unitCount && !chosenUnits.Contains(u)) chosenUnits.Add(u);
+        };
+        take(units.Find(u => u.attackRange > 1.5f));                                         // дальнобійний
+        take(units.Find(u => u.isFlying));                                                   // літаючий
+        take(units.Find(u => (u.canTarget & (TargetMask.Ground | TargetMask.Air)) == 0));    // руйнівник споруд
+        foreach (var u in units) take(u);
+
+        var deck = new List<CardData>();
+        foreach (var u in chosenUnits) deck.Add(u);
+        for (int i = 0; i < spellCount; i++) deck.Add(spells[i]);
+        return deck;
     }
 
     /// <summary>Правила колоди: 6 карт, щонайменше 4 різні війська й 1 заклинання.</summary>
