@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Єдине місце, де створюються юніти. Його викликатимуть CardSystem і AIController.</summary>
+/// <summary>Єдине місце, де створюються юніти. Його викликають CardSystem і AIController.</summary>
 public class UnitSpawner : MonoBehaviour
 {
     public static UnitSpawner Instance { get; private set; }
@@ -11,6 +11,8 @@ public class UnitSpawner : MonoBehaviour
 
     public void Spawn(UnitData data, Team team, Lane lane)
     {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayDeploy();
+
         Vector2[] path = lane.GetPath(team);
         Vector3 basePos = lane.GetSpawnPoint(team);
 

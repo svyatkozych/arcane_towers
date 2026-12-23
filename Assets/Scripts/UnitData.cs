@@ -2,16 +2,14 @@ using UnityEngine;
 
 /// <summary>Характеристики юніта. Нова карта = новий ассет, без змін у коді.</summary>
 [CreateAssetMenu(menuName = "Arcane Towers/Unit Data", fileName = "NewUnit")]
-public class UnitData : ScriptableObject
+public class UnitData : CardData
 {
     [Header("Вигляд")]
-    public string displayName = "Unit";
-    public Sprite icon;      // для карти в UI
-    public Sprite sprite;    // для поля бою
+    public Sprite sprite;            // для поля бою
+    public float visualHeight = 1.2f; // висота юніта на арені (світові одиниці)
     public float bodyRadius = 0.4f;
 
-    [Header("Карта")]
-    public int cost = 3;
+    [Header("Виклик")]
     public int spawnCount = 1;           // для легіонів > 1
 
     [Header("Бойові характеристики")]

@@ -11,6 +11,8 @@ public class HealthBar : MonoBehaviour
     Damageable target;
     Transform fill;
 
+    public void SetYOffset(float value) => yOffset = value; // викликається до Start()
+
     static Sprite White()
     {
         if (whiteSprite == null)

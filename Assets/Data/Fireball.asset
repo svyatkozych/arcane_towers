@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4094b7f4ffc40464593665325613ba8e, type: 3}
+  m_Name: Fireball
+  m_EditorClassIdentifier: Assembly-CSharp::SpellData
+  displayName: Fireball
+  icon: {fileID: 4117171655037368507, guid: 9eb5bcc55ab0f7b489bc3556c3d1ce66, type: 3}
+  cost: 4
+  effect: 0
+  radius: 1.8
+  amount: 400
+  buildingMultiplier: 0.375
+  affectsAir: 1
+  duration: 0
+  tickInterval: 0.5
+  color: {r: 1, g: 0.5, b: 0.1, a: 0.6}

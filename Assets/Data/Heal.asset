@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4094b7f4ffc40464593665325613ba8e, type: 3}
+  m_Name: Heal
+  m_EditorClassIdentifier: Assembly-CSharp::SpellData
+  displayName: Heal
+  icon: {fileID: 7729588048284540171, guid: d6817e1763eb27541a2225232f8aaa4a, type: 3}
+  cost: 3
+  effect: 1
+  radius: 2.2
+  amount: 300
+  buildingMultiplier: 0.4
+  affectsAir: 1
+  duration: 4
+  tickInterval: 0.5
+  color: {r: 0.1883559, g: 1, b: 0.10196078, a: 0.6}
