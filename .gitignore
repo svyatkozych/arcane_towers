@@ -1,0 +1,46 @@
+# Unity: згенеровані папки
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emory[Cc]aptures/
+/[Rr]ecordings/
+
+# .meta файли потрібні, окрім випадків, коли сам ассет ігнорується
+!/[Aa]ssets/**/*.meta
+
+# IDE
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Згенеровані Unity
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Великі файли записів екрана краще давати посиланням, а не комітити
+*.mp4
+
+# ОС
+.DS_Store
+Thumbs.db
